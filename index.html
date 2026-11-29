@@ -668,3 +668,73 @@ async function skipTurn(){if(confirm("Skip?"))nextRound();}
   },400);
 })();
 </script>
+<script>
+(function(){
+  var gSel=document.getElementById("goalPick");
+  if(!gSel){
+    gSel=document.createElement("select");
+    gSel.id="goalPick";
+    gSel.style.cssText="width:100%;padding:12px;margin:8px 0;border-radius:10px;background:#0f172a;color:#fbbf24;border:2px solid #f59e0b;font-size:16px;font-weight:700;display:block";
+    var gOpts=[
+      [0,"Meta: Automática (según jugadores)"],
+      [150,"Meta: 150 puntos (Partida corta)"],
+      [250,"Meta: 250 puntos (Media)"],
+      [350,"Meta: 350 puntos (Larga)"],
+      [500,"Meta: 500 puntos (Maratón)"],
+      [750,"Meta: 750 puntos (Súper larga)"]
+    ];
+    gOpts.forEach(function(o){
+      var op=document.createElement("option");
+      op.value=o.shift();
+      op.text=o.shift();
+      gSel.appendChild(op);
+    });
+    var sb=document.getElementById("startBtn");
+    if(sb)sb.parentNode.insertBefore(gSel,sb);
+  }
+
+  gSel.onchange=async function(){
+    if(st.room){
+      await db.ref("rooms/"+st.room+"/customGoal").set(Number(gSel.value));
+    }
+  };
+
+  setInterval(function(){
+    var lob=document.getElementById("sLobby");
+    var sb=document.getElementById("startBtn");
+    if(lob&&!lob.classList.contains("hide")&&sb&&!sb.classList.contains("hide")){
+      gSel.classList.remove("hide");
+      gSel.style.display="block";
+    }else{
+      gSel.style.display="none";
+    }
+  },400);
+})();
+</script>
+<script>
+(function(){
+  var c=document.createElement("canvas");c.width=512;c.height=512;
+  var x=c.getContext("2d");
+  x.fillStyle="#0f172a";x.fillRect(0,0,512,512);
+  x.strokeStyle="#38bdf8";x.lineWidth=24;x.strokeRect(24,24,464,464);
+  x.fillStyle="#38bdf8";x.font="bold 190px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";
+  x.fillText("DG",256,230);
+  x.fillStyle="#fbbf24";x.font="bold 46px system-ui,sans-serif";
+  x.fillText("DALIENE GAME",256,375);
+  var png=c.toDataURL("image/png");
+
+  function addMeta(n,v){var m=document.createElement("meta");m.name=n;m.content=v;document.head.appendChild(m);}
+  addMeta("apple-mobile-web-app-capable","yes");
+  addMeta("mobile-web-app-capable","yes");
+  addMeta("apple-mobile-web-app-status-bar-style","black-translucent");
+  addMeta("apple-mobile-web-app-title","Daliene Game");
+  addMeta("theme-color","#0f172a");
+
+  var l1=document.createElement("link");l1.rel="apple-touch-icon";l1.href=png;document.head.appendChild(l1);
+  var l2=document.createElement("link");l2.rel="icon";l2.href=png;document.head.appendChild(l2);
+
+  var man={name:"Daliene Game",short_name:"Daliene Game",start_url:location.origin+location.pathname,display:"standalone",background_color:"#0f172a",theme_color:"#0f172a",icons:[{src:png,sizes:"512x512",type:"image/png"}]};
+  var blob=new Blob([JSON.stringify(man)],{type:"application/json"});
+  var l3=document.createElement("link");l3.rel="manifest";l3.href=URL.createObjectURL(blob);document.head.appendChild(l3);
+})();
+</script>
