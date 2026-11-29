@@ -625,3 +625,46 @@ async function skipTurn(){if(confirm("Skip?"))nextRound();}
   syncNewLang();
 })();
 </script>
+<script>
+(function(){
+  var gSel=document.getElementById("goalPick");
+  if(!gSel){
+    gSel=document.createElement("select");
+    gSel.id="goalPick";
+    gSel.style.cssText="width:100%;padding:12px;margin:8px 0;border-radius:10px;background:#0f172a;color:#fbbf24;border:2px solid #f59e0b;font-size:16px;font-weight:700;display:block";
+    var gOpts=[
+      [0,"Meta: Automática (según jugadores)"],
+      [150,"Meta: 150 puntos (Partida corta)"],
+      [250,"Meta: 250 puntos (Media)"],
+      [350,"Meta: 350 puntos (Larga)"],
+      [500,"Meta: 500 puntos (Maratón)"],
+      [750,"Meta: 750 puntos (Súper larga)"]
+    ];
+    gOpts.forEach(function(o){
+      var op=document.createElement("option");
+      op.value=o.shift();
+      op.text=o.shift();
+      gSel.appendChild(op);
+    });
+    var sb=document.getElementById("startBtn");
+    if(sb)sb.parentNode.insertBefore(gSel,sb);
+  }
+
+  gSel.onchange=async function(){
+    if(st.room){
+      await db.ref("rooms/"+st.room+"/customGoal").set(Number(gSel.value));
+    }
+  };
+
+  setInterval(function(){
+    var lob=document.getElementById("sLobby");
+    var sb=document.getElementById("startBtn");
+    if(lob&&!lob.classList.contains("hide")&&sb&&!sb.classList.contains("hide")){
+      gSel.classList.remove("hide");
+      gSel.style.display="block";
+    }else{
+      gSel.style.display="none";
+    }
+  },400);
+})();
+</script>
