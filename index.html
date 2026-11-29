@@ -589,3 +589,39 @@ async function skipTurn(){if(confirm("Skip?"))nextRound();}
   };
 })();
 </script>
+<script>
+(function(){
+  document.documentElement.setAttribute("translate","no");
+  document.body.classList.add("notranslate");
+
+  function syncNewLang(){
+    var es=st.lang==="es";
+    var drP=document.querySelector("#draftBox p");
+    if(drP)drP.innerHTML=es?'💡 <b>Preparar mi próxima pregunta (mientras esperás):</b>':'💡 <b>Prepare my next question (while waiting):</b>';
+    var drIn=document.getElementById("drIn");
+    if(drIn)drIn.placeholder=es?"Escribí acá o pedile una a la IA...":"Type here or ask AI for one...";
+    var drBtn=document.getElementById("drAiBtn");
+    if(drBtn&&!drBtn.disabled)drBtn.innerText=es?"Sugerir pregunta IA para mi turno":"Suggest AI question for my turn";
+
+    var uPick=document.getElementById("uPick");
+    if(uPick){
+      var uEs=["Unidad: Igual que la pregunta","Responder en Kilogramos (kg)","Responder en Libras (lb)","Responder en Kilómetros (km)","Responder en Millas (mi)","Responder en Metros (m)","Responder en Pies (ft)","Responder en Centímetros (cm)","Responder en Pulgadas (in)","Responder en Grados Celsius (°C)","Responder en Grados Fahrenheit (°F)"];
+      var uEn=["Unit: Same as question","Answer in Kilograms (kg)","Answer in Pounds (lb)","Answer in Kilometers (km)","Answer in Miles (mi)","Answer in Meters (m)","Answer in Feet (ft)","Answer in Centimeters (cm)","Answer in Inches (in)","Answer in Celsius (°C)","Answer in Fahrenheit (°F)"];
+      var arrU=es?uEs:uEn;
+      for(var i=0;i<uPick.options.length;i++)if(arrU.at(i))uPick.options.item(i).text=arrU.at(i);
+    }
+
+    var gPick=document.getElementById("goalPick");
+    if(gPick){
+      var gEs=["Meta: Automática (según jugadores)","Meta: 150 puntos (Partida corta)","Meta: 250 puntos (Media)","Meta: 350 puntos (Larga)","Meta: 500 puntos (Maratón)","Meta: 750 puntos (Súper larga)"];
+      var gEn=["Goal: Automatic (by players)","Goal: 150 points (Short match)","Goal: 250 points (Medium)","Goal: 350 points (Long)","Goal: 500 points (Marathon)","Goal: 750 points (Super long)"];
+      var arrG=es?gEs:gEn;
+      for(var j=0;j<gPick.options.length;j++)if(arrG.at(j))gPick.options.item(j).text=arrG.at(j);
+    }
+  }
+
+  var prevApply=applyL;
+  applyL=function(){prevApply();syncNewLang();};
+  syncNewLang();
+})();
+</script>
