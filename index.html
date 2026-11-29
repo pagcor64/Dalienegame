@@ -363,3 +363,229 @@ async function skipTurn(){if(confirm("Skip?"))nextRound();}
   };
 })();
 </script>
+<script>
+(function(){
+  var qDraft="",myClock=null,lastRoundQ="";
+  var box=document.createElement("div");
+  box.id="draftBox";box.className="hide";
+  box.style.cssText="margin-top:16px;padding-top:12px;border-top:1px dashed #475569";
+  box.innerHTML='<p style="font-size:13px;color:#94a3b8;margin:0 0 6px">💡 <b>Preparar mi próxima pregunta (mientras esperás):</b></p>'
+    +'<textarea id="drIn" rows="2" placeholder="Escribí acá o pedile una a la IA..." style="font-size:14px;padding:10px"></textarea>'
+    +'<button id="drAiBtn" class="sec" style="padding:10px;font-size:14px">Sugerir pregunta IA para mi turno</button>';
+  var sg=document.getElementById("sGame");if(sg)sg.appendChild(box);
+
+  var drIn=document.getElementById("drIn");
+  drIn.addEventListener("input",function(){qDraft=drIn.value;});
+  document.getElementById("drAiBtn").onclick=async function(){
+    var b=this;b.disabled=true;b.innerText="Pensando...";
+    try{
+      var l=st.lang==="es"?"español":"English";
+      var d=await aiCall('Generate 1 fun trivia question whose answer is an exact number (year, weight, distance, height). Respond ONLY JSON: {"question":"in '+l+'"}');
+      drIn.value=d.question;qDraft=d.question;
+    }catch(e){}
+    b.disabled=false;b.innerText=st.lang==="es"?"Sugerir pregunta IA para mi turno":"Suggest AI question for my turn";
+  };
+
+  function start60(){
+    for(var i=1;i<9999;i++)clearInterval(i);
+    clearInterval(myClock);
+    var tb=document.getElementById("tmrBox");if(tb)tb.innerText="60s";
+    var s=60;
+    myClock=setInterval(function(){
+      s--;if(tb)tb.innerText=s+"s";
+      if(s<=0){clearInterval(myClock);var b=document.getElementById("subGBtn");if(b)b.disabled=true;}
+    },1000);
+  }
+
+  var prevR=render;
+  render=function(d){
+    prevR(d);
+    var vAsk=document.getElementById("vAsk");
+    var isMyTurn=vAsk&&!vAsk.classList.contains("hide");
+    if((d.status==="asking"||d.status==="guessing")&&!isMyTurn){
+      box.classList.remove("hide");
+    }else{
+      box.classList.add("hide");
+    }
+    if(d.status==="asking"&&isMyTurn&&qDraft){
+      var qMain=document.getElementById("qIn");
+      if(qMain&&!qMain.value){qMain.value=qDraft;qDraft="";drIn.value="";}
+    }
+    if(d.status==="guessing"&&d.current?.question!==lastRoundQ){
+      lastRoundQ=d.current.question;start60();
+    }
+    if(d.status==="results"||d.status==="asking"||d.status==="lobby"){
+      lastRoundQ="";clearInterval(myClock);
+    }
+  };
+})();
+</script>
+<script>
+(function(){
+  var qDraft="",myClock=null,lastRoundQ="";
+  var box=document.createElement("div");
+  box.id="draftBox";box.className="hide";
+  box.style.cssText="margin-top:16px;padding-top:12px;border-top:1px dashed #475569";
+  box.innerHTML='<p style="font-size:13px;color:#94a3b8;margin:0 0 6px">💡 <b>Preparar mi próxima pregunta (mientras esperás):</b></p>'
+    +'<textarea id="drIn" rows="2" placeholder="Escribí acá o pedile una a la IA..." style="font-size:14px;padding:10px"></textarea>'
+    +'<button id="drAiBtn" class="sec" style="padding:10px;font-size:14px">Sugerir pregunta IA para mi turno</button>';
+  var sg=document.getElementById("sGame");if(sg)sg.appendChild(box);
+
+  var drIn=document.getElementById("drIn");
+  drIn.addEventListener("input",function(){qDraft=drIn.value;});
+  document.getElementById("drAiBtn").onclick=async function(){
+    var b=this;b.disabled=true;b.innerText="Pensando...";
+    try{
+      var l=st.lang==="es"?"español":"English";
+      var d=await aiCall('Generate 1 fun trivia question whose answer is an exact number (year, weight, distance, height). Respond ONLY JSON: {"question":"in '+l+'"}');
+      drIn.value=d.question;qDraft=d.question;
+    }catch(e){}
+    b.disabled=false;b.innerText=st.lang==="es"?"Sugerir pregunta IA para mi turno":"Suggest AI question for my turn";
+  };
+
+  function start60(){
+    for(var i=1;i<9999;i++)clearInterval(i);
+    clearInterval(myClock);
+    var tb=document.getElementById("tmrBox");if(tb)tb.innerText="60s";
+    var s=60;
+    myClock=setInterval(function(){
+      s--;if(tb)tb.innerText=s+"s";
+      if(s<=0){clearInterval(myClock);var b=document.getElementById("subGBtn");if(b)b.disabled=true;}
+    },1000);
+  }
+
+  var prevR=render;
+  render=function(d){
+    prevR(d);
+    var vAsk=document.getElementById("vAsk");
+    var isMyTurn=vAsk&&!vAsk.classList.contains("hide");
+    if((d.status==="asking"||d.status==="guessing")&&!isMyTurn){
+      box.classList.remove("hide");
+    }else{
+      box.classList.add("hide");
+    }
+    if(d.status==="asking"&&isMyTurn&&qDraft){
+      var qMain=document.getElementById("qIn");
+      if(qMain&&!qMain.value){qMain.value=qDraft;qDraft="";drIn.value="";}
+    }
+    if(d.status==="guessing"&&d.current?.question!==lastRoundQ){
+      lastRoundQ=d.current.question;start60();
+    }
+    if(d.status==="results"||d.status==="asking"||d.status==="lobby"){
+      lastRoundQ="";clearInterval(myClock);
+    }
+  };
+})();
+</script>
+<script>
+(function(){
+  var uSel=document.createElement("select");
+  uSel.id="uPick";
+  uSel.style.cssText="width:100%;padding:12px;margin:6px 0;border-radius:10px;background:#0f172a;color:#38bdf8;border:1px solid #334155;font-size:15px;font-weight:700";
+  var opts=[
+    ["auto","Unidad: Igual que la pregunta"],
+    ["kg","Responder en Kilogramos (kg)"],
+    ["lb","Responder en Libras (lb)"],
+    ["km","Responder en Kilómetros (km)"],
+    ["mi","Responder en Millas (mi)"],
+    ["m","Responder en Metros (m)"],
+    ["ft","Responder en Pies (ft)"],
+    ["cm","Responder en Centímetros (cm)"],
+    ["in","Responder en Pulgadas (in)"],
+    ["c","Responder en Grados Celsius (°C)"],
+    ["f","Responder en Grados Fahrenheit (°F)"]
+  ];
+  opts.forEach(function(o){var op=document.createElement("option");op.value=o.shift();op.text=o.shift();uSel.appendChild(op);});
+  var gIn=document.getElementById("gIn");
+  if(gIn)gIn.parentNode.insertBefore(uSel,gIn);
+
+  function normU(u){
+    u=(u||"").toLowerCase();
+    if(u.indexOf("kilo")>-1||u==="kg"||u==="kgs")return"kg";
+    if(u.indexOf("libra")>-1||u.indexOf("pound")>-1||u==="lb"||u==="lbs")return"lb";
+    if(u.indexOf("kilom")>-1||u.indexOf("kilóm")>-1||u==="km"||u==="kms")return"km";
+    if(u.indexOf("milla")>-1||u.indexOf("mile")>-1||u==="mi")return"mi";
+    if(u==="m"||u==="mt"||u==="mts"||u.indexOf("metro")>-1||u.indexOf("meter")>-1)return"m";
+    if(u==="ft"||u.indexOf("pie")>-1||u.indexOf("feet")>-1||u.indexOf("foot")>-1)return"ft";
+    if(u==="cm"||u.indexOf("cent")>-1)return"cm";
+    if(u==="in"||u.indexOf("pulg")>-1||u.indexOf("inch")>-1)return"in";
+    if(u.indexOf("cels")>-1||u==="c"||u==="°c")return"c";
+    if(u.indexOf("fahr")>-1||u==="f"||u==="°f")return"f";
+    return"";
+  }
+
+  function convertVal(val,fromU,toUnitStr){
+    var toU=normU(toUnitStr);
+    if(!fromU||fromU==="auto"||!toU||fromU===toU)return val;
+    if(fromU==="kg"&&toU==="lb")return val*2.20462;
+    if(fromU==="lb"&&toU==="kg")return val/2.20462;
+    if(fromU==="km"&&toU==="mi")return val*0.621371;
+    if(fromU==="mi"&&toU==="km")return val/0.621371;
+    if(fromU==="m"&&toU==="ft")return val*3.28084;
+    if(fromU==="ft"&&toU==="m")return val/3.28084;
+    if(fromU==="cm"&&toU==="in")return val/2.54;
+    if(fromU==="in"&&toU==="cm")return val*2.54;
+    if(fromU==="c"&&toU==="f")return(val*9/5)+32;
+    if(fromU==="f"&&toU==="c")return(val-32)*5/9;
+    return val;
+  }
+
+  submitG=async function(){
+    var raw=parseFloat(gIn.value);
+    if(isNaN(raw))return;
+    var chosen=uSel.value;
+    var targetUnit=st.data?.current?.unit||"";
+    var conv=Math.round(convertVal(raw,chosen,targetUnit)*100)/100;
+    var lbl=chosen==="auto"?(raw+" "+targetUnit):(raw+" "+chosen);
+    await db.ref("rooms/"+st.room+"/current/guesses/"+st.pid).set(conv);
+    await db.ref("rooms/"+st.room+"/current/labels/"+st.pid).set(lbl);
+    gIn.value="";
+    uSel.value="auto";
+  };
+
+  closeRound=async function(){
+    var d=st.data,ex=d.current.answer,gs=d.current.guesses||{},lbs=d.current.labels||{};
+    var entries=Object.keys(gs).map(function(pid){
+      var val=gs[pid];
+      return{pid:pid,name:d.players[pid]?.name||"?",guess:val,label:lbs[pid]||"",diff:Math.abs(ex-val)};
+    }).sort(function(a,b){return a.diff-b.diff;});
+
+    var slotPts=[50,25];
+    var i=0;
+    while(i<entries.length){
+      var j=i;
+      while(j<entries.length&&Math.abs(entries[j].diff-entries[i].diff)<0.001)j++;
+      var count=j-i;
+      var pool=0;
+      for(var k=i;k<j;k++)pool+=(slotPts[k]||0);
+      var each=Math.round(pool/count);
+      for(var k=i;k<j;k++){
+        entries[k].points=entries[k].diff<0.001?100:each;
+        entries[k].rank=i+1;
+      }
+      i=j;
+    }
+
+    var up={status:"results","current/ranking":entries};
+    entries.forEach(function(r){
+      up["players/"+r.pid+"/score"]=(d.players[r.pid].score||0)+r.points;
+    });
+    await db.ref("rooms/"+st.room).update(up);
+  };
+
+  var prevR2=render;
+  render=function(d){
+    prevR2(d);
+    if(d.status==="results"&&d.current?.ranking){
+      var rr=document.getElementById("rRank");
+      if(rr){
+        rr.innerHTML=d.current.ranking.map(function(r,idx){
+          var shown=r.label?r.label:(r.guess.toLocaleString()+" "+d.current.unit);
+          var pos=r.rank||(idx+1);
+          return'<div class="row"><span>#'+pos+' <b>'+r.name+'</b>: '+shown+'</span><span>+'+r.points+'</span></div>';
+        }).join("");
+      }
+    }
+  };
+})();
+</script>
